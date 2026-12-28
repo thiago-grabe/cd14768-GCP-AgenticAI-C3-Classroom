@@ -1,4 +1,28 @@
+# MCP Toolbox configuration for Betty's Bird Boutique.
+# Connection values come from environment variables (export them from ../.env
+# before starting the Toolbox server); nothing secret is stored in this file.
 sources:
-  # TODO: Add sources
+  betty-bird-boutique-mysql:
+    kind: mysql
+    host: ${MYSQL_HOST}
+    port: ${MYSQL_PORT}
+    database: betty
+    user: ${MYSQL_USER}
+    password: ${MYSQL_PASSWORD}
+
 tools:
-  # TODO: Add tool definitions
+  get-product-price:
+    kind: mysql-sql
+    source: betty-bird-boutique-mysql
+    description: >-
+      Look up the price of products sold at Betty's Bird Boutique. Returns every
+      product whose name contains the given text (case-insensitive) together with
+      its price in US dollars. An empty result means the store does not carry a
+      product with that name.
+    parameters:
+      - name: product_name
+        type: string
+        description: >-
+          The product name or a single keyword from it, for example "millet",
+          "seed", "pellet" or "bird bath".
+    statement: SELECT product_name, price FROM products WHERE product_name LIKE CONCAT('%', ?, '%') ORDER BY product_name;

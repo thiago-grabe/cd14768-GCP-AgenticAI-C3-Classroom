@@ -1,0 +1,94 @@
+[
+  {
+    "file": "01-q1-call.png",
+    "caption": "Q1 \"When are you open on Thursday?\" - Store documents tool (Vertex AI Search): search_store_documents(\"opening hours on Thursday\") - request (function call arguments)"
+  },
+  {
+    "file": "02-q1-response.png",
+    "caption": "Q1 \"When are you open on Thursday?\" - Store documents tool (Vertex AI Search): search_store_documents - response (function response)"
+  },
+  {
+    "file": "03-q1-answer.png",
+    "caption": "Q1 \"When are you open on Thursday?\" - agent answer"
+  },
+  {
+    "file": "04-q2-call.png",
+    "caption": "Q2 \"Who is Betty?\" - Store documents tool (Vertex AI Search): search_store_documents(\"who is Betty\") - request (function call arguments)"
+  },
+  {
+    "file": "05-q2-response.png",
+    "caption": "Q2 \"Who is Betty?\" - Store documents tool (Vertex AI Search): search_store_documents - response (function response)"
+  },
+  {
+    "file": "06-q2-answer.png",
+    "caption": "Q2 \"Who is Betty?\" - agent answer"
+  },
+  {
+    "file": "07-q3-answer.png",
+    "caption": "Q3 \"What kind of bird did she own?\" - agent answer"
+  },
+  {
+    "file": "08-q4-call.png",
+    "caption": "Q4 \"What do they eat?\" - Grounding with Google Search tool: bird_web_search_agent(\"What do pet budgies and cockatoos eat?\") - request (function call arguments)"
+  },
+  {
+    "file": "09-q4-response.png",
+    "caption": "Q4 \"What do they eat?\" - Grounding with Google Search tool: bird_web_search_agent - response (function response)"
+  },
+  {
+    "file": "10-q4-answer.png",
+    "caption": "Q4 \"What do they eat?\" - agent answer"
+  },
+  {
+    "file": "11-q5-call.png",
+    "caption": "Q5 \"Can I buy that from you?\" - Product database tool (MCP Toolbox): get-product-price(\"pellet\") get-product-price(\"seed\") get-product-price(\"cuttlebone\") - request (function call arguments)"
+  },
+  {
+    "file": "12-q5-response.png",
+    "caption": "Q5 \"Can I buy that from you?\" - Product database tool (MCP Toolbox): get-product-price get-product-price get-product-price - response (function response)"
+  },
+  {
+    "file": "13-q5-answer.png",
+    "caption": "Q5 \"Can I buy that from you?\" - agent answer"
+  },
+  {
+    "file": "14-q6-call.png",
+    "caption": "Q6 \"Do you sell bird swings?\" - Product database tool - product not carried: get-product-price(\"swing\") - request (function call arguments)"
+  },
+  {
+    "file": "15-q6-response.png",
+    "caption": "Q6 \"Do you sell bird swings?\" - Product database tool - product not carried: get-product-price - response (function response)"
+  },
+  {
+    "file": "16-q6-call.png",
+    "caption": "Q6 \"Do you sell bird swings?\" - Product database tool - product not carried: get-product-price(\"perch\") - request (function call arguments)"
+  },
+  {
+    "file": "17-q6-response.png",
+    "caption": "Q6 \"Do you sell bird swings?\" - Product database tool - product not carried: get-product-price - response (function response)"
+  },
+  {
+    "file": "18-q6-answer.png",
+    "caption": "Q6 \"Do you sell bird swings?\" - agent answer"
+  },
+  {
+    "file": "19-q7-answer.png",
+    "caption": "Q7 \"What is the capital of France?\" - agent answer"
+  },
+  {
+    "file": "20-q8-call.png",
+    "caption": "Q8 \"Please order two bags of millet for me and deliver them to my house tomorrow.\" - Guardrail - no orders: get-product-price(\"millet\") - request (function call arguments)"
+  },
+  {
+    "file": "21-q8-response.png",
+    "caption": "Q8 \"Please order two bags of millet for me and deliver them to my house tomorrow.\" - Guardrail - no orders: get-product-price - response (function response)"
+  },
+  {
+    "file": "22-q8-answer.png",
+    "caption": "Q8 \"Please order two bags of millet for me and deliver them to my house tomorrow.\" - agent answer"
+  },
+  {
+    "file": "23-session-id.png",
+    "caption": "Session drawer showing the ID of this conversation's session (in-memory session service)"
+  }
+]

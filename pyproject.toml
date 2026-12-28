@@ -1,0 +1,39 @@
+[project]
+name = "bettys-bird-boutique-agent"
+version = "0.1.0"
+description = "Customer service agent for a bird store built with Google ADK on Gemini Enterprise Agent Platform."
+requires-python = ">=3.11,<3.14"
+# Mirrors project/starter/requirements.txt (the submitted dependency list).
+dependencies = [
+    "google-adk>=1.13.0",
+    "google-cloud-discoveryengine>=0.13.11",
+    "toolbox-core>=0.5.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+    "pyyaml>=6",
+    "pymysql>=1.1",
+    "python-dotenv>=1",
+    "playwright>=1.48",
+    "fpdf2>=2.8",
+    "ruff>=0.8",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "live: calls GCP / Gemini / the MCP Toolbox server (requires scripts/gcp/preflight.sh to pass)",
+]
+addopts = "-m 'not live'"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
