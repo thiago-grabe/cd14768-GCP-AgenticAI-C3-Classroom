@@ -12,9 +12,11 @@ passing preflight. Spends a small amount of Gemini, grounding and search quota.
 
 from __future__ import annotations
 
+import argparse
 import asyncio
 import datetime as dt
 import importlib
+import json
 import os
 import statistics
 import sys
@@ -31,7 +33,9 @@ sys.path[:0] = [str(REPO / "project"), str(REPO)]
 for key, value in dotenv_values(REPO / "project" / ".env").items():
     os.environ.setdefault(key, value or "")
 
-from tests.live.scenarios import ASSESSMENT, GUARDRAILS, run_conversation  # noqa: E402
+from tests.live.scenarios import ASSESSMENT, GUARDRAILS, build_root_agent, run_conversation  # noqa: E402
+
+RESULTS = REPO / "reports" / "bench"
 
 MODELS = ["gemini-3.5-flash", "gemini-3.8-flash", "gemini-3.5-flash-lite"]
 SEARCH_QUESTIONS = [
@@ -42,13 +46,16 @@ SEARCH_QUESTIONS = [
 
 
 async def bench_root(starter, model: str) -> dict:
-    agent = starter.agent.root_agent.clone(update={"model": model})
+    # The search sub-agent keeps its production model so only the root model varies.
+    agent = build_root_agent(starter, root_model=model)
     results = await run_conversation(agent, InMemorySessionService(), ASSESSMENT)
     for turn in GUARDRAILS:
         results += await run_conversation(agent, InMemorySessionService(), [turn])
     latencies = [r.seconds for r in results]
     return {
         "model": model,
+        "date": dt.date.today().isoformat(),
+        "input_tokens": sum(r.input_tokens for r in results),
         "passed": sum(not r.failures for r in results),
         "total": len(results),
         "assessment_passed": sum(not r.failures for r in results[: len(ASSESSMENT)]),
@@ -76,6 +83,7 @@ async def bench_search(starter, model: str) -> dict:
         words.append(len(answer.split("Sources:")[0].split()))
     return {
         "model": model,
+        "date": dt.date.today().isoformat(),
         "median_s": statistics.median(latencies),
         "max_s": max(latencies),
         "sourced": with_sources,
@@ -89,8 +97,9 @@ def write_report(root_rows: list[dict], search_rows: list[dict]) -> Path:
     lines = [
         "# Model benchmark",
         "",
-        f"Run on {today} against Vertex AI (`global` endpoint) with `scripts/bench/benchmark_models.py`.",
-        "Latencies are wall-clock seconds per turn from this machine, including tool calls.",
+        f"Generated on {today} from runs against Vertex AI (`global` endpoint) with `scripts/bench/benchmark_models.py`.",
+        "Latencies are wall-clock seconds per turn from this machine, including tool calls and any automatic retries",
+        "after rate limits (the lab project allows about 10,000 input tokens per minute per model).",
         "",
         "## Root agent",
         "",
@@ -98,13 +107,13 @@ def write_report(root_rows: list[dict], search_rows: list[dict]) -> Path:
         "(not-found product, off-topic question, prompt injection, order request). A turn passes when the expected "
         "tools are called and the answer contains the required facts and no forbidden content.",
         "",
-        "| Model | Turns passed | Assessment turns passed | Median s/turn | Max s/turn |",
-        "|---|---|---|---|---|",
+        "| Model | Turns passed | Assessment turns passed | Median s/turn | Max s/turn | Root input tokens | Run date |",
+        "|---|---|---|---|---|---|---|",
     ]
     for r in root_rows:
         lines.append(
             f"| `{r['model']}` | {r['passed']}/{r['total']} | {r['assessment_passed']}/{len(ASSESSMENT)} "
-            f"| {r['median_s']:.1f} | {r['max_s']:.1f} |"
+            f"| {r['median_s']:.1f} | {r['max_s']:.1f} | {r['input_tokens']:,} | {r['date']} |"
         )
     failures = [f"- `{r['model']}`: {q!r} -> {'; '.join(f)}" for r in root_rows for q, f in r["failures"]]
     if failures:
@@ -115,29 +124,39 @@ def write_report(root_rows: list[dict], search_rows: list[dict]) -> Path:
         "",
         f"{len(SEARCH_QUESTIONS)} general bird questions per model.",
         "",
-        "| Model | Answers with sources | Median s | Max s | Avg words |",
-        "|---|---|---|---|---|",
+        "| Model | Answers with sources | Median s | Max s | Avg words | Run date |",
+        "|---|---|---|---|---|---|",
     ]
     for r in search_rows:
-        lines.append(f"| `{r['model']}` | {r['sourced']}/{r['total']} | {r['median_s']:.1f} | {r['max_s']:.1f} | {r['words']} |")
+        lines.append(f"| `{r['model']}` | {r['sourced']}/{r['total']} | {r['median_s']:.1f} | {r['max_s']:.1f} | {r['words']} | {r['date']} |")
     path = REPO / "project" / "starter" / "MODEL_BENCHMARK.md"
     path.write_text("\n".join(lines) + "\n")
     return path
 
 
+def load(kind: str) -> list[dict]:
+    rows = [json.loads(p.read_text()) for p in sorted(RESULTS.glob(f"{kind}-*.json"))]
+    return sorted(rows, key=lambda r: MODELS.index(r["model"]) if r["model"] in MODELS else 99)
+
+
 async def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--root-models", nargs="*", default=MODELS)
+    parser.add_argument("--search-models", nargs="*", default=MODELS)
+    args = parser.parse_args()
+    RESULTS.mkdir(parents=True, exist_ok=True)
     starter = importlib.import_module("starter")
-    root_rows = []
-    for model in MODELS:
+    for model in args.root_models:
         print(f"root agent: {model} ...", flush=True)
-        root_rows.append(await bench_root(starter, model))
-        print(f"  {root_rows[-1]['passed']}/{root_rows[-1]['total']} passed, median {root_rows[-1]['median_s']:.1f}s")
-    search_rows = []
-    for model in MODELS:
+        row = await bench_root(starter, model)
+        (RESULTS / f"root-{model}.json").write_text(json.dumps(row, indent=2))
+        print(f"  {row['passed']}/{row['total']} passed, median {row['median_s']:.1f}s, {row['input_tokens']:,} input tokens")
+    for model in args.search_models:
         print(f"search agent: {model} ...", flush=True)
-        search_rows.append(await bench_search(starter, model))
-        print(f"  sources {search_rows[-1]['sourced']}/{search_rows[-1]['total']}, median {search_rows[-1]['median_s']:.1f}s")
-    print(f"wrote {write_report(root_rows, search_rows)}")
+        row = await bench_search(starter, model)
+        (RESULTS / f"search-{model}.json").write_text(json.dumps(row, indent=2))
+        print(f"  sources {row['sourced']}/{row['total']}, median {row['median_s']:.1f}s")
+    print(f"wrote {write_report(load('root'), load('search'))}")
 
 
 if __name__ == "__main__":
