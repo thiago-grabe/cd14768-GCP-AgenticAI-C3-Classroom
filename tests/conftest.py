@@ -32,11 +32,20 @@ def fake_price_tool(product_name: str) -> str:
 fake_price_tool.__name__ = "get-product-price"
 
 
+def fake_list_tool() -> str:
+    """List the names of all products the store carries."""
+    return "[]"
+
+
+fake_list_tool.__name__ = "list-products"
+FAKE_TOOLS = {"get-product-price": fake_price_tool, "list-products": fake_list_tool}
+
+
 @pytest.fixture
 def toolbox_client():
-    """A mocked ToolboxSyncClient instance whose load_tool returns a plain function."""
+    """A mocked ToolboxSyncClient instance whose load_tool returns plain functions."""
     client = mock.MagicMock(name="ToolboxSyncClient()")
-    client.load_tool.return_value = fake_price_tool
+    client.load_tool.side_effect = lambda name, *args, **kwargs: FAKE_TOOLS[name]
     return client
 
 

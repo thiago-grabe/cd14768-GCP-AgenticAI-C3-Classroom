@@ -26,3 +26,14 @@ tools:
           The product name or a single keyword from it, for example "millet",
           "seed", "pellet" or "bird bath".
     statement: SELECT product_name, price FROM products WHERE product_name LIKE CONCAT('%', ?, '%') ORDER BY product_name;
+
+  # Stand-out extra (not the rubric tool): lists product names so the agent can
+  # find the closest match when get-product-price finds nothing (typos, synonyms).
+  list-products:
+    kind: mysql-sql
+    source: betty-bird-boutique-mysql
+    description: >-
+      List the names of all products the store carries, without prices. Use it only
+      when get-product-price finds nothing, to pick the closest product name (for
+      example after a typo or a synonym), then call get-product-price with that name.
+    statement: SELECT product_name FROM products ORDER BY product_name;

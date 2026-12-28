@@ -197,7 +197,7 @@ def test_toolbox_url_comes_from_env_with_the_required_default():
 def test_toolbox_sync_client_is_created_with_the_url_and_loads_the_price_tool(starter):
     starter.toolbox_client_cls.assert_called_once_with("http://127.0.0.1:5000")
     client = starter.toolbox_client_cls.return_value
-    client.load_tool.assert_called_once_with("get-product-price")
+    client.load_tool.assert_any_call("get-product-price")
     assert assigned_call(AGENT_PY, "db_client", "ToolboxSyncClient") is not None
     assert "db_client.load_tool(" in AGENT_PY
 

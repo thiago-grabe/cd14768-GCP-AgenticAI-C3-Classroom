@@ -9,11 +9,12 @@ from unittest import mock
 STARTER = Path(__file__).resolve().parents[2] / "project" / "starter"
 
 
-def test_root_agent_uses_prompt_file_model_and_three_tools(starter):
+def test_root_agent_uses_prompt_file_model_and_its_tools(starter):
     agent = starter.agent.root_agent
     assert agent.instruction == (STARTER / "agent-prompt.txt").read_text()
     assert agent.model.startswith("gemini-")
-    assert len(agent.tools) == 3
+    names = [getattr(t, "name", getattr(t, "__name__", "")) for t in agent.tools]
+    assert names == ["get-product-price", "search_store_documents", "bird_web_search_agent", "list-products", "get_current_date"]
 
 
 def test_toolbox_url_can_be_overridden_by_env(toolbox_client, monkeypatch):

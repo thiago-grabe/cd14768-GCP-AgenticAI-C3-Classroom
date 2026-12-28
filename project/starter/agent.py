@@ -6,6 +6,7 @@ from google.genai import types
 from toolbox_core import ToolboxSyncClient
 
 from .datastore import search_store_documents
+from .date_tool import get_current_date
 from .search_agent import search_agent_tool
 
 # Configure short-term session to use the in-memory service
@@ -56,6 +57,8 @@ tools = [
     db_client.load_tool("get-product-price"),  # product prices (Cloud SQL via MCP Toolbox)
     search_store_documents,  # store information (Vertex AI Search datastore)
     search_agent_tool,  # general bird questions (Grounding with Google Search)
+    db_client.load_tool("list-products"),  # extra: closest product names for typos
+    get_current_date,  # extra: today's date and weekday for "are you open today?"
 ]
 
 # Create our agent
