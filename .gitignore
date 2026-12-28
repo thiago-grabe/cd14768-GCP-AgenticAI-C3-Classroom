@@ -1,0 +1,30 @@
+# Secrets and local environment (never commit)
+.env
+.env.*
+!.env.example
+!**/.env-sample
+*.pem
+*-key.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# ADK local session storage
+**/.adk/
+
+# Local reports and scratch output
+reports/
+
+.DS_Store
+
+# >>> gcp-isolate >>>
+.gcp/
+.tools/
+.claude/settings.local.json
+*-key.json
+project/.env
+# <<< gcp-isolate <<<
