@@ -5,9 +5,9 @@ description = "Customer service agent for a bird store built with Google ADK on 
 requires-python = ">=3.11,<3.14"
 # Mirrors project/starter/requirements.txt (the submitted dependency list).
 dependencies = [
-    "google-adk>=1.13.0",
-    "google-cloud-discoveryengine>=0.13.11",
-    "toolbox-core>=0.5.0",
+    "google-adk>=1.40.0",
+    "google-cloud-discoveryengine>=0.20.9",
+    "toolbox-core>=1.4.1",
 ]
 
 [dependency-groups]

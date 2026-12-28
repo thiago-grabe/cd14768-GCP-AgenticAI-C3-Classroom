@@ -103,3 +103,12 @@ def test_tool_reports_api_errors_instead_of_crashing(datastore, caplog):
         (message,) = datastore.search_store_documents("hours")
     assert message.startswith("The store document search is unavailable right now")
     assert "Vertex AI Search request failed" in caplog.text
+
+
+def test_tool_fails_fast_without_a_project(datastore, monkeypatch):
+    monkeypatch.delenv("DATASTORE_PROJECT_ID", raising=False)
+    monkeypatch.delenv("GOOGLE_CLOUD_PROJECT", raising=False)
+    with mock.patch.object(datastore, "search") as search:
+        (message,) = datastore.search_store_documents("hours")
+    search.assert_not_called()
+    assert "not configured" in message

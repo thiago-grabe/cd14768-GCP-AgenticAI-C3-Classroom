@@ -28,7 +28,7 @@ def main() -> None:
     manifest = json.loads((folder / "manifest.json").read_text())
 
     pdf = FPDF(orientation="L", unit="mm", format="A4")
-    pdf.set_auto_page_break(auto=False)
+    pdf.set_auto_page_break(auto=True, margin=12)  # the contents list may span pages
     pdf.add_page()
     pdf.set_font("Helvetica", style="B", size=20)
     pdf.cell(0, 20, "Betty's Bird Boutique agent - assessment conversation", new_x="LMARGIN", new_y="NEXT")
@@ -43,6 +43,7 @@ def main() -> None:
     for number, item in enumerate(manifest, start=1):
         pdf.multi_cell(0, 6, f"{number}. {item['caption']}", new_x="LMARGIN", new_y="NEXT")
 
+    pdf.set_auto_page_break(auto=False)  # one screenshot per page from here on
     crops = Path(tempfile.mkdtemp())
     for number, item in enumerate(manifest, start=1):
         image_path = folder / item["file"]

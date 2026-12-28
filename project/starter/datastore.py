@@ -140,6 +140,9 @@ def search_store_documents(search_query: str) -> list[str]:
     project_id = os.environ.get("DATASTORE_PROJECT_ID", os.environ.get("GOOGLE_CLOUD_PROJECT", ""))
     location = os.environ.get("DATASTORE_LOCATION", "global")
     engine_id = os.environ.get("DATASTORE_ENGINE_ID", "betty-search-app")
+    if not project_id:
+        logger.error("DATASTORE_PROJECT_ID and GOOGLE_CLOUD_PROJECT are both unset")
+        return ["The store document search is not configured (no Google Cloud project is set)."]
 
     try:
         results = search(

@@ -1,3 +1,3 @@
-google-adk>=1.13.0
-google-cloud-discoveryengine>=0.13.11
-toolbox-core>=0.5.0
+google-adk>=1.40.0
+google-cloud-discoveryengine>=0.20.9
+toolbox-core>=1.4.1

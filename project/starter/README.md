@@ -23,12 +23,13 @@ The screenshots in `screenshots/` show the session ID, every tool call with its 
 
 ## Running it
 
-From the `project` folder, with `../.env` filled in (see `../.env.example`):
+Fill in `../.env` (see `../.env.example`). Besides the Google Cloud and Vertex AI Search settings, `tools.yaml` needs `MYSQL_HOST`, `MYSQL_PORT` (3306), `MYSQL_USER` and `MYSQL_PASSWORD` (a read-only MySQL user), and the agent reads `TOOLBOX_URL`.
 
 ```bash
 # 1. MCP Toolbox, from this folder, with the MYSQL_* variables exported
 export $(grep -v '^#' ../.env | xargs)
-toolbox --tools-file tools.yaml --enable-api      # add --port 5001 on macOS (AirPlay uses 5000)
+toolbox --tools-file tools.yaml   # add --port 5001 on macOS (AirPlay uses 5000);
+                                  # --enable-api is only needed for toolbox-core < 0.6
 
 # 2. The agent, from the project folder
 adk web --session_service_uri memory://

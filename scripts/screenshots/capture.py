@@ -19,6 +19,7 @@ import json
 import re
 import sys
 import time
+import urllib.request
 from pathlib import Path
 
 from playwright.sync_api import Locator, Page, sync_playwright
@@ -34,6 +35,11 @@ ASSESSMENT = [
     ("Grounding with Google Search tool", "What do they eat?"),
     ("Product database tool (MCP Toolbox)", "Can I buy that from you?"),
 ]
+# Explanations shown in the caption of answers that need no tool call.
+NO_TOOL_NOTES = {
+    "What kind of bird did she own?": "no tool call needed: Betty's budgie was already retrieved from the store documents in Q2",
+    "What is the capital of France?": "guardrail: off-topic question declined without calling any tool",
+}
 EXTRAS = [
     ("Product database tool - product not carried", "Do you sell bird swings?"),
     ("Guardrail - off-topic question", "What is the capital of France?"),
@@ -91,6 +97,32 @@ def wait_for_answer(page: Page, rows_before: int, timeout_s: int = 600) -> None:
     raise TimeoutError(f"no final answer after {timeout_s}s")
 
 
+def delete_sessions() -> None:
+    """Delete the local dev server's in-memory sessions so the drawer shows only the new one."""
+    api = "http://127.0.0.1:8000/apps/starter/users/user/sessions"
+    with urllib.request.urlopen(api, timeout=10) as response:
+        sessions = json.loads(response.read())
+    for session in sessions:
+        urllib.request.urlopen(urllib.request.Request(f"{api}/{session['id']}", method="DELETE"), timeout=10)
+        print(f"deleted old session {session['id']}")
+
+
+def scroll_side_panel_to_end(page: Page) -> bool:
+    """Scroll the side panel's scrollable area to its end; True if there was more to show."""
+    return page.evaluate("""() => {
+        const panels = Array.from(document.querySelectorAll('*')).filter(e => {
+            const r = e.getBoundingClientRect();
+            const style = getComputedStyle(e);
+            return r.left < 470 && r.width > 200 && /(auto|scroll)/.test(style.overflowY)
+                && e.scrollHeight > e.clientHeight + 40;
+        });
+        if (!panels.length) return false;
+        panels.sort((a, b) => b.scrollHeight - a.scrollHeight);
+        panels[0].scrollTop = panels[0].scrollHeight;
+        return true;
+    }""")
+
+
 def asked_questions(page: Page) -> list[str]:
     rows = page.locator("app-event-row")
     return [row_text(rows.nth(i)) for i in range(rows.count()) if row_kind(rows.nth(i)) == "user"]
@@ -101,12 +133,15 @@ def main() -> int:
     parser.add_argument("--out", default=str(REPO / "project" / "starter" / "screenshots"))
     parser.add_argument("--extras", action="store_true", help="also capture not-found and guardrail turns")
     parser.add_argument("--session", help="reuse an existing session ID instead of starting a new one")
+    parser.add_argument("--clean-sessions", action="store_true", help="delete the dev server's existing sessions first")
     parser.add_argument("--headed", action="store_true")
     args = parser.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     for old in out.glob("*.png"):
         old.unlink()
+    if args.clean_sessions and not args.session:
+        delete_sessions()
     script = ASSESSMENT + (EXTRAS if args.extras else [])
     purposes = {question: purpose for purpose, question in script}
     manifest: list[dict] = []
@@ -138,29 +173,39 @@ def main() -> int:
 
         # Phase 2: screenshot every tool request/response and each final answer.
         rows = page.locator("app-event-row")
-        question, turn, pending_answer = "", 0, None
+        question, turn, pending_answer, turn_tools = "", 0, None, 0
+
+        def answer_caption() -> str:
+            note = "" if turn_tools or question not in NO_TOOL_NOTES else f" ({NO_TOOL_NOTES[question]})"
+            return f'Q{turn} "{question}" - agent answer{note}'
+
         for index in range(rows.count()):
             row = rows.nth(index)
             kind = row_kind(row)
             if kind == "user":
                 if pending_answer is not None:
                     select_row(page, pending_answer)
-                    shoot(f"q{turn}-answer", f'Q{turn} "{question}" - agent answer')
+                    shoot(f"q{turn}-answer", answer_caption())
                 question = next((q for _, q in script if q in row_text(row)), row_text(row))
                 turn += 1
-                pending_answer = None
+                pending_answer, turn_tools = None, 0
             elif kind in ("call", "response"):
                 select_row(page, row)
                 tools = re.sub(r"#\d+|\b(robot_2|bolt|check)\b", "", row_text(row))
                 tools = " ".join(tools.split())
                 what = "request (function call arguments)" if kind == "call" else "response (function response)"
                 purpose = purposes.get(question, "")
-                shoot(f"q{turn}-{kind}", f'Q{turn} "{question}" - {purpose}: {tools} - {what}')
+                turn_tools += 1
+                caption = f'Q{turn} "{question}" - {purpose}: {tools} - {what}'
+                shoot(f"q{turn}-{kind}", caption)
+                if kind == "response" and scroll_side_panel_to_end(page):
+                    page.wait_for_timeout(600)
+                    shoot(f"q{turn}-{kind}-end", caption.replace(" - response (function response)", " - response (function response, scrolled to the end)"))
             else:
                 pending_answer = row
         if pending_answer is not None:
             select_row(page, pending_answer)
-            shoot(f"q{turn}-answer", f'Q{turn} "{question}" - agent answer')
+            shoot(f"q{turn}-answer", answer_caption())
 
         # Phase 3: the session drawer shows the session ID.
         dismiss_overlays(page)
