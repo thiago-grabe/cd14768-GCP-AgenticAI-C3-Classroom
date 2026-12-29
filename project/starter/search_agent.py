@@ -18,10 +18,13 @@ with open(instruction_file_path, "r") as f:
     instruction = f.read()
 
 # Model choice: gemini-3.5-flash-lite.
-# This agent runs one grounded Google Search and summarizes the results, so it
-# needs accurate, well-sourced answers at a low latency for a single step.
-# BENCHMARK_PENDING: replace with the measured results for gemini-3.5-flash,
-# gemini-3.8-flash and gemini-3.5-flash-lite (see MODEL_BENCHMARK.md).
+# This agent runs one grounded Google Search and summarizes the results: a narrow
+# task where latency matters most, because the customer waits for it inside a
+# root-agent turn. Benchmark (MODEL_BENCHMARK.md, 3 general bird questions): all
+# three models returned grounded answers with sources (3/3) of similar length;
+# median latency was 3.0 s for gemini-3.5-flash-lite, 7.3 s for gemini-3.5-flash
+# and 13.0 s for gemini-3.8-flash. Flash-Lite is also the cheapest, and it uses a
+# separate quota from the root agent's model.
 model = "gemini-3.5-flash-lite"
 
 # Lab projects have low per-minute Gemini quotas. Retry rate-limit (429) and

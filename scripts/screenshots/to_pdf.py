@@ -37,9 +37,15 @@ def main() -> None:
         0, 7,
         "Screenshots from the ADK dev UI (adk web) of one conversation in a single in-memory session. "
         "For each tool call, the side panel shows the request (function call arguments) and the response. "
-        "The last page shows the session ID.\n\nContents:",
+        "The last page shows the session ID.",
         new_x="LMARGIN", new_y="NEXT",
     )
+    intro = folder / "intro.txt"
+    if intro.exists():
+        pdf.ln(2)
+        pdf.multi_cell(0, 6, intro.read_text().strip(), new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(2)
+    pdf.multi_cell(0, 7, "Contents:", new_x="LMARGIN", new_y="NEXT")
     for number, item in enumerate(manifest, start=1):
         pdf.multi_cell(0, 6, f"{number}. {item['caption']}", new_x="LMARGIN", new_y="NEXT")
 

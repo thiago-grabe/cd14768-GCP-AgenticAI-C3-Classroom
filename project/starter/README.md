@@ -19,7 +19,7 @@ Model choices and the benchmark behind them are documented in the code comments 
 - **"What do they eat?"** is the general bird question, and the agent answers it with Grounding with Google Search, with sources.
 - **"Can I buy that from you?"** looks up the foods just mentioned with the product price tool, gives prices, and invites the customer to the store. The agent never takes the order.
 
-The screenshots in `screenshots/` show the session ID, every tool call with its request and response, a product that is not carried, and the web sources.
+`screenshots/assessment-conversation.pdf` shows the session ID, every tool call with its request and response, a product that is not carried, and the web sources (the PNG files in the same folder are the original screenshots).
 
 ## Running it
 

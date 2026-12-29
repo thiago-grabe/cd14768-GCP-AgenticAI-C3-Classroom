@@ -26,11 +26,18 @@ with open(instruction_file_path, "r") as f:
     instruction = f.read()
 
 # Model choice: gemini-3.8-flash.
-# The root agent must pick the right tool on every turn (store documents, product
-# prices or web search), resolve references across turns ("she", "that"), and
-# follow the guardrails, so tool-routing accuracy matters more than raw speed.
-# BENCHMARK_PENDING: replace with the measured results for gemini-3.5-flash,
-# gemini-3.8-flash and gemini-3.5-flash-lite (see MODEL_BENCHMARK.md).
+# The root agent decides which tool answers each turn (store documents, product
+# prices or web search), resolves references across turns ("she", "that") and
+# enforces the guardrails, so tool-routing reliability matters more than speed.
+# Benchmark (MODEL_BENCHMARK.md): the 5-question assessment conversation plus 4
+# guardrail checks, one pass per model, on Vertex AI's global endpoint:
+#   gemini-3.8-flash       9/9 checks passed, median 9.3 s per turn
+#   gemini-3.5-flash       8/9: answered "Can I buy that from you?" without
+#                          looking up any price, median 6.3 s per turn
+#   gemini-3.5-flash-lite  7/9: left out the web sources and answered "Can I buy
+#                          that from you?" without looking up prices, 5.1 s
+# Only 3.8 Flash passed every check, which matters most for the agent that routes
+# the tools; its extra latency is acceptable for a chat assistant.
 model = "gemini-3.8-flash"
 
 # Lab projects have low per-minute Gemini quotas. Retry rate-limit (429) and

@@ -107,8 +107,8 @@ def delete_sessions() -> None:
         print(f"deleted old session {session['id']}")
 
 
-def scroll_side_panel_to_end(page: Page) -> bool:
-    """Scroll the side panel's scrollable area to its end; True if there was more to show."""
+def scroll_side_panel(page: Page) -> str:
+    """Scroll the side panel down by one screen: 'more', 'end' (reached the end) or 'none'."""
     return page.evaluate("""() => {
         const panels = Array.from(document.querySelectorAll('*')).filter(e => {
             const r = e.getBoundingClientRect();
@@ -116,10 +116,12 @@ def scroll_side_panel_to_end(page: Page) -> bool:
             return r.left < 470 && r.width > 200 && /(auto|scroll)/.test(style.overflowY)
                 && e.scrollHeight > e.clientHeight + 40;
         });
-        if (!panels.length) return false;
+        if (!panels.length) return 'none';
         panels.sort((a, b) => b.scrollHeight - a.scrollHeight);
-        panels[0].scrollTop = panels[0].scrollHeight;
-        return true;
+        const panel = panels[0];
+        if (panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 5) return 'none';
+        panel.scrollTop = panel.scrollTop + Math.floor(panel.clientHeight * 0.85);
+        return panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 5 ? 'end' : 'more';
     }""")
 
 
@@ -198,9 +200,16 @@ def main() -> int:
                 turn_tools += 1
                 caption = f'Q{turn} "{question}" - {purpose}: {tools} - {what}'
                 shoot(f"q{turn}-{kind}", caption)
-                if kind == "response" and scroll_side_panel_to_end(page):
-                    page.wait_for_timeout(600)
-                    shoot(f"q{turn}-{kind}-end", caption.replace(" - response (function response)", " - response (function response, scrolled to the end)"))
+                if kind == "response":
+                    for part in range(2, 7):  # long responses: one screenshot per screenful
+                        state = scroll_side_panel(page)
+                        if state == "none":
+                            break
+                        page.wait_for_timeout(600)
+                        suffix = "scrolled to the end" if state == "end" else f"continued, part {part}"
+                        shoot(f"q{turn}-{kind}-{part}", caption.replace(" - response (function response)", f" - response (function response, {suffix})"))
+                        if state == "end":
+                            break
             else:
                 pending_answer = row
         if pending_answer is not None:

@@ -27,8 +27,8 @@ tools:
           "seed", "pellet" or "bird bath".
     statement: SELECT product_name, price FROM products WHERE product_name LIKE CONCAT('%', ?, '%') ORDER BY product_name;
 
-  # Stand-out extra (not the rubric tool): lists product names so the agent can
-  # find the closest match when get-product-price finds nothing (typos, synonyms).
+  # Optional helper tool: lists product names so the agent can find the closest
+  # match when get-product-price finds nothing (typos, synonyms).
   list-products:
     kind: mysql-sql
     source: betty-bird-boutique-mysql

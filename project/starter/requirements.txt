@@ -1,3 +1,5 @@
+# Tested with google-adk 2.17.1, google-cloud-discoveryengine 0.20.9 and toolbox-core 1.4.1
+# (MCP Toolbox server 1.21.0); the offline tests also pass with google-adk 1.40.
 google-adk>=1.40.0
 google-cloud-discoveryengine>=0.20.9
 toolbox-core>=1.4.1

@@ -44,6 +44,7 @@ DATASTORE_ENGINE_ID=<your Vertex AI Search app ID>
 TOOLBOX_URL=<the URL MCP Toolbox prints when it starts>
 
 MYSQL_HOST=<your Cloud SQL instance's public IP address>
+MYSQL_PORT=3306
 MYSQL_USER=<mysql user>
 MYSQL_PASSWORD=<mysql password>
 ```
@@ -51,6 +52,11 @@ MYSQL_PASSWORD=<mysql password>
 Use a `GOOGLE_CLOUD_LOCATION` of `global`: the Gemini models this project uses are
 served there. In the course's lab projects, a regional location such as `us-central1`
 answers `404 NOT_FOUND`.
+
+## Running on your own machine
+
+The repository README describes a local setup (macOS) with project-local Google Cloud
+credentials, the Cloud SQL Auth Proxy and `just` recipes for every step.
 
 ## Dependencies
 
@@ -71,20 +77,22 @@ export $(grep -v '^#' ../.env | xargs)
 /path/to/toolbox --tools-file tools.yaml --enable-api
 ```
 
-`--enable-api` turns on the HTTP API that the `toolbox-core` Python client uses. Toolbox
-0.31.0 and later turn it off by default, and without it the agent's tools fail to load
-with `410 Gone`. An older Toolbox rejects the flag: download the current release. Leave
-the server running in its own terminal.
+`--enable-api` turns on the legacy HTTP API that `toolbox-core` releases before 0.6 use.
+Toolbox 0.31.0 and later turn it off by default, and those older clients then fail to load
+the tools with `410 Gone`; `toolbox-core` 0.6 and later (the tested version is 1.4.1) use
+the MCP endpoint and do not need the flag. Leave the server running in its own terminal.
 
 ## Run the agent
 
 From the `project` folder, in a second terminal:
 
 ```bash
-adk web
+adk web --session_service_uri memory://
 ```
 
-and choose `starter` in the previewer. On your own machine, open `http://127.0.0.1:8000`.
+and choose `starter` in the previewer. `--session_service_uri memory://` keeps sessions in
+memory, like the `InMemorySessionService` in `agent.py` (recent ADK versions otherwise store
+them in a local SQLite file). On your own machine, open `http://127.0.0.1:8000`.
 In the VM Lab, `adk web` runs inside the lab, so that address on your own computer does
 not reach it. In another VS Code terminal, print your lab's address for it:
 

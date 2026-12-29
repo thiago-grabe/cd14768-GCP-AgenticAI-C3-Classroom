@@ -1,37 +1,44 @@
-# Purpose of This Repo
+# Betty's Bird Boutique - customer service agent
 
-This repo is meant to be used to keep things organized during content development and act as the source of truth for all projects and exercises related to this course.
+Final project of the Agentic AI on Google Cloud course: a customer service agent for a bird store, built with Google's Agent Development Kit (ADK) on Vertex AI. It answers questions about the store and about birds with three tools, and it never takes orders:
 
-## Folder Structure
+1. **Product prices** from Cloud SQL for MySQL, through MCP Toolbox (`get-product-price`).
+2. **Store information** (hours, location, history, staff, policies) from PDF documents in a Vertex AI Search data store.
+3. **General bird questions** through Grounding with Google Search, using a dedicated agent wrapped in `AgentTool`.
 
-### Lesson Folder
+Extras: a current-date tool for "are you open today?", a product-name list for typo-tolerant lookups, and two additional store documents.
 
-This repo contains a folder for each `lesson` and one `project` folder.
+The submitted folder is [`project/starter`](project/starter). Its [README](project/starter/README.md) explains the design, the assessment notes and the evidence. The screenshots of the assessment conversation are in [`project/starter/screenshots/assessment-conversation.pdf`](project/starter/screenshots/assessment-conversation.pdf), and the model choices are in [`project/starter/MODEL_BENCHMARK.md`](project/starter/MODEL_BENCHMARK.md).
 
-Example
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `project/starter/` | The agent package (submission): `agent.py`, `datastore.py`, `search_agent.py`, `date_tool.py`, prompts, `tools.yaml`, documents, screenshots |
+| `project/.env.example` | Configuration template (copy to `project/.env`, which is gitignored) |
+| `scripts/gcp/` | Project-local credential isolation (`env.sh`, `login.sh`, `preflight.sh`), inventory and idempotent provisioning |
+| `scripts/db/`, `scripts/docs/` | Schema loading with a read-only MySQL user; building the extra store documents |
+| `scripts/bench/`, `scripts/screenshots/`, `scripts/submission/` | Model benchmark, evidence capture and PDF, submission zip with the classroom upload filter |
+| `tests/` | Rubric checks and unit tests (offline), and live tests against GCP |
+| `justfile` | Task recipes; run `just` to list them |
+
+## Running locally
+
+Google Cloud credentials for this project live only in the gitignored `.gcp/` folder, so they never mix with other projects' credentials in `~/.config/gcloud`. Every recipe that talks to Google Cloud loads them and runs a fail-closed preflight first.
+
+```bash
+just setup          # Python dependencies (uv) and pinned toolbox / cloud-sql-proxy binaries
+just gcp-login      # one-time interactive login into the project-local gcloud config
+just preflight      # verify the isolated credentials
+just provision      # Cloud SQL, bucket and Vertex AI Search (idempotent; reuses what exists)
+just proxy          # terminal 1: Cloud SQL Auth Proxy
+just db-load        # once: schema, data and the read-only MySQL user
+just toolbox        # terminal 2: MCP Toolbox on port 5001 (macOS AirPlay uses 5000)
+just web            # terminal 3: adk web with in-memory sessions, then open http://127.0.0.1:8000
 ```
-lesson-1-hello
-lesson-2-world
-lesson-3-foo
-lesson-4-bar
-project
-```
 
-Each `lesson` folder is named using the naming convention of `lesson-#-name-of-lesson`.
+Tests: `just test` runs the offline rubric and unit tests, `just test-live` runs the live tests, and `just test-compat` repeats the offline tests on the ADK 1.x line. The lab project's Gemini quota is small (about 100,000 input tokens per model per day), so run live suites sparingly.
 
-Example
-```
-lesson-1-hello
-```
+## License
 
-Four lesson folders have been provided as a template; However, you may need to add more or possibly use less than four depending on what is needed.
-
-If you require an additional lesson folder, you can make a copy of the folder and paste it into the root directory.
-
-### Exercises Folder
-
-Each `lesson` folder contains an `exercises` folder. This `exercises` folder should contain all files and instructions necessary for the exercises along with the solution. The solutions for these exercises will be shared with students. See the `README` in the `exercises` folder for information about folder structure.
-
-### Project Folder
-
-The `project` folder should contain all files and instructions necessary for setup. If possible, a set of instructions should be provided for both Udacity workspaces and a way to work locally (for both MacOS and Windows OS). At a minimum, one set of instructions should be provided. A `README` template has been provided in the project folder. This template layout should be used to write your README.
+[License](LICENSE.md)

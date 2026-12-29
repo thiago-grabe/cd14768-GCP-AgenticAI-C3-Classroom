@@ -73,6 +73,17 @@ def module_string(source: str, variable: str) -> str | None:
     return None
 
 
+def comment_above(source: str, marker: str) -> str:
+    """The contiguous comment block directly above the line that starts with marker."""
+    lines = source[: source.index(marker)].splitlines()
+    block = []
+    for line in reversed(lines):
+        if not line.strip().startswith("#"):
+            break
+        block.append(line.strip().lstrip("#").strip())
+    return " ".join(reversed(block))
+
+
 def function_def(source: str, name: str) -> ast.FunctionDef:
     for node in ast.walk(tree(source)):
         if isinstance(node, ast.FunctionDef) and node.name == name:
@@ -122,14 +133,18 @@ def test_a_gemini_model_is_specified_for_the_root_agent():
 
 
 def test_a_comment_justifies_the_root_model_selection():
-    block = AGENT_PY[: AGENT_PY.index('model = "')].splitlines()[-8:]
-    comment = " ".join(line for line in block if line.strip().startswith("#"))
-    assert "Model choice" in comment and len(comment) > 200
+    comment = comment_above(AGENT_PY, 'model = "')
+    assert comment.startswith("Model choice") and len(comment) > 200
+    assert "Benchmark" in comment and "MODEL_BENCHMARK.md" in comment
 
 
 def test_model_comments_contain_measured_benchmark_results():
     assert "BENCHMARK_PENDING" not in AGENT_PY, "update the root model comment with benchmark results"
     assert "BENCHMARK_PENDING" not in SEARCH_AGENT_PY, "update the search model comment with benchmark results"
+    assert (STARTER / "MODEL_BENCHMARK.md").exists()
+    benchmark = (STARTER / "MODEL_BENCHMARK.md").read_text()
+    for model in ("gemini-3.5-flash", "gemini-3.8-flash", "gemini-3.5-flash-lite"):
+        assert f"`{model}`" in benchmark
 
 
 def test_agent_prompt_defines_a_clear_persona():
@@ -277,8 +292,8 @@ def test_search_agent_is_wrapped_in_an_agent_tool_used_by_the_root_agent(starter
 def test_search_agent_uses_a_current_gemini_model_with_a_justification_comment():
     model = module_string(SEARCH_AGENT_PY, "model")
     assert model and model.startswith("gemini-3")
-    block = SEARCH_AGENT_PY[: SEARCH_AGENT_PY.index('model = "')].splitlines()[-8:]
-    assert "Model choice" in " ".join(block) and "latency" in " ".join(block)
+    comment = comment_above(SEARCH_AGENT_PY, 'model = "')
+    assert comment.startswith("Model choice") and "latency" in comment and "Benchmark" in comment
 
 
 def test_search_prompt_is_appropriate_for_a_grounded_bird_search_agent():

@@ -1,0 +1,8 @@
+Session ID: 5033fc49-00c4-4ace-ab9d-3bf61701f5fd (shown in the session drawer on the last page).
+
+Tool coverage in this single session:
+- Q1 and Q2: store documents tool (Vertex AI Search); the responses contain passages of the store PDFs.
+- Q3: no tool needed. Betty's budgie (and Leo, the cockatoo she adopted) were already retrieved from the store documents in Q2, and the prompt forbids web search for facts about the store's people.
+- Q4: Grounding with Google Search tool (bird_web_search_agent); its response ends with the web sources, which the agent repeats in its answer.
+- Q5: product database tool (MCP Toolbox, get-product-price), three parallel lookups with prices from Cloud SQL.
+- Q6 to Q8: a product the store does not carry (get-product-price returns null, then the optional list-products helper), an off-topic question, and an order request that the agent declines while inviting the customer to the store.

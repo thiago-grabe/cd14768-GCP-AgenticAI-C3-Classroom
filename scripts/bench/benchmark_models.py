@@ -100,6 +100,8 @@ def write_report(root_rows: list[dict], search_rows: list[dict]) -> Path:
         f"Generated on {today} from runs against Vertex AI (`global` endpoint) with `scripts/bench/benchmark_models.py`.",
         "Latencies are wall-clock seconds per turn from this machine, including tool calls and any automatic retries",
         "after rate limits (the lab project allows about 10,000 input tokens per minute per model).",
+        "Each model gets one pass (the lab's daily token quota allows about two full conversations per model),",
+        "and model behavior varies between runs, so small differences should be read with care.",
         "",
         "## Root agent",
         "",
