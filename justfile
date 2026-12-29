@@ -83,3 +83,7 @@ db-stop: preflight
 
 db-start: preflight
     {{env}}; {{app_env}}; gcloud sql instances patch "$CLOUD_SQL_INSTANCE" --activation-policy=ALWAYS --quiet
+
+# Delete this project's cloud resources (asks for the project ID to confirm)
+teardown: preflight
+    scripts/gcp/teardown.sh

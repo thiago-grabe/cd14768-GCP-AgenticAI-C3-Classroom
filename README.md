@@ -37,6 +37,8 @@ just toolbox        # terminal 2: MCP Toolbox on port 5001 (macOS AirPlay uses 5
 just web            # terminal 3: adk web with in-memory sessions, then open http://127.0.0.1:8000
 ```
 
+When you are done, `just teardown` deletes the Cloud SQL instance, the Vertex AI Search app and data store, and the buckets (it asks for the project ID to confirm).
+
 Tests: `just test` runs the offline rubric and unit tests, `just test-live` runs the live tests, and `just test-compat` repeats the offline tests on the ADK 1.x line. The lab project's Gemini quota is small (about 100,000 input tokens per model per day), so run live suites sparingly.
 
 ## License
